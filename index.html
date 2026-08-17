@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Random Text Library</title>
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            background: #f4f7f6;
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+        .container {
+            background: white;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+            max-width: 500px;
+            width: 100%;
+            margin-bottom: 20px;
+        }
+        h2 { margin-top: 0; color: #333; }
+        .display-box {
+            min-height: 120px;
+            background: #eef2f3;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            font-size: 1.2rem;
+            font-weight: 500;
+            text-align: center;
+            color: #444;
+            margin-bottom: 20px;
+            border: 2px dashed #cbd5e1;
+        }
+        .btn {
+            background: #0070f3;
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            font-size: 1rem;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: 600;
+            width: 100%;
+            margin-bottom: 10px;
+        }
+        .btn:hover { background: #0051cb; }
+        .btn-secondary { background: #64748b; }
+        .btn-secondary:hover { background: #475569; }
+        .btn-danger { background: #ef4444; padding: 4px 8px; font-size: 0.8rem; width: auto;}
+        .btn-danger:hover { background: #dc2626; }
+        .input-group {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+        input[type="text"] {
+            flex: 1;
+            padding: 10px;
+            border: 1px solid #cbd5e1;
+            border-radius: 6px;
+            font-size: 1rem;
+        }
+        ul {
+            list-style: none;
+            padding: 0;
+            max-height: 200px;
+            overflow-y: auto;
+            border-top: 1px solid #e2e8f0;
+            padding-top: 10px;
+        }
+        li {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 8px 0;
+            border-bottom: 1px solid #f1f5f9;
+            font-size: 0.95rem;
+        }
+        .status {
+            text-align: center;
+            font-size: 0.85rem;
+            color: #64748b;
+            margin-top: -10px;
+            margin-bottom: 15px;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h2>Text Library Runner</h2>
+    
+    <div class="display-box" id="displayBox">Click "Begin" to start</div>
+    <div class="status" id="statusText">Pool: 0 items left</div>
+    
+    <button class="btn" id="actionBtn" onclick="handleAction()">Begin</button>
+    <button class="btn btn-secondary" onclick="resetApp()">Reset Pool</button>
+</div>
+
+<div class="container">
+    <h3>Manage Library</h3>
+    <div class="input-group">
+        <input type="text" id="textInput" placeholder="Enter text item here...">
+        <button class="btn" style="width:auto; margin:0;" onclick="addItem()">Add</button>
+    </div>
+    <ul id="itemList"></ul>
+</div>
+
+<script>
+    // Initial core library storage
+    let mainLibrary = ["Sample Question 1", "Sample Question 2", "Sample Question 3"];
+    let activePool = [];
+    let isRunning = false;
+
+    // Load initial list views
+    updateListUI();
+
+    function updateListUI() {
+        const listEl = document.getElementById('itemList');
+        listEl.innerHTML = '';
+        mainLibrary.forEach((item, index) => {
+            const li = document.createElement('li');
+            li.innerHTML = `<span>${item}</span> <button class="btn-danger" onclick="removeItem(${index})">Remove</button>`;
+            listEl.appendChild(li);
+        });
+        updateStatusUI();
+    }
+
+    function updateStatusUI() {
+        document.getElementById('statusText').innerText = `Pool: ${activePool.length} / ${mainLibrary.length} items remaining`;
+    }
+
+    function addItem() {
+        const input = document.getElementById('textInput');
+        const text = input.value.trim();
+        if (text) {
+            mainLibrary.push(text);
+            input.value = '';
+            updateListUI();
+            if (isRunning) resetApp(); // Reset pool if library structure changes mid-run
+        }
+    }
+
+    function removeItem(index) {
+        mainLibrary.splice(index, 1);
+        updateListUI();
+        if (isRunning) resetApp();
+    }
+
+    function handleAction() {
+        const actionBtn = document.getElementById('actionBtn');
+        const displayBox = document.getElementById('displayBox');
+
+        // IF NOT STARTED: Initialize the pool randomly
+        if (!isRunning) {
+            if (mainLibrary.length === 0) {
+                alert("Please add some text items to your library first!");
+                return;
+            }
+            // Clone and shuffle library array
+            activePool = [...mainLibrary].sort(() => Math.random() - 0.5);
+            isRunning = true;
+            actionBtn.innerText = "Next";
+        }
+
+        // IF STARTED: Serve the next item from pool
+        if (activePool.length > 0) {
+            const nextText = activePool.pop(); // Removes from pool so it doesn't repeat
+            displayBox.innerText = nextText;
+        } else {
+            displayBox.innerText = "🎉 All items finished! Click Reset to repeat.";
+        }
+        updateStatusUI();
+    }
+
+    function resetApp() {
+        activePool = [];
+        isRunning = false;
+        document.getElementById('actionBtn').innerText = "Begin";
+        document.getElementById('displayBox').innerText = "Pool reset. Click Begin.";
+        updateStatusUI();
+    }
+</script>
+
+</body>
+</html>
